@@ -1,0 +1,359 @@
+{
+  "pages": [
+    {
+      "page_number": 0,
+      "questions": [
+        {
+          "question": "Haben Sie regelmäßig und längere Zeit Kontakt mit Dritten im Rahmen Ihrer Aufgabenwahrnehmung?",
+          "options": {
+            "ja": {
+              "x": 414,
+              "y": 2041,
+              "excel_position": "I6"
+            },
+            "nein": {
+              "x": 769,
+              "y": 2043,
+              "excel_position": "J6"
+            }
+          }
+        },
+        {
+          "question": "Haben Dritte versucht, die Entscheidung in Ihrem Arbeitsbereich in nicht zulässiger Weise zu beeinflussen?",
+          "options": {
+            "ja": {
+              "x": 415,
+              "y": 2388,
+              "excel_position": "I8"
+            },
+            "nein": {
+              "x": 771,
+              "y": 2389,
+              "excel_position": "J8"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 1,
+      "questions": [
+        {
+          "question": "Haben Dritte versucht, zu Ihnen ein Beziehungsverhältnis, auch über das dienstliche Verhältnis hinaus, aufzubauen? (z. B. durch Aufmerksamkeiten, Geschenke, gemeinsame (private) Unternehmungen, Geburtstagsgrüße o. Ä.)",
+          "options": {
+            "ja": {
+              "x": 415,
+              "y": 768,
+              "excel_position": "I10"
+            },
+            "nein": {
+              "x": 770,
+              "y": 768,
+              "excel_position": "J10"
+            }
+          }
+        },
+        {
+          "question": "Gibt es Erkenntnisse über Korruptionsfälle oder Verstöße in Ihrem Aufgabenbereich oder Dienststelle?",
+          "options": {
+            "ja": {
+              "x": 416,
+              "y": 1299,
+              "excel_position": "I12"
+            },
+            "nein": {
+              "x": 769,
+              "y": 1299,
+              "excel_position": "J12"
+            }
+          }
+        },
+        {
+          "question": "Gibt es Erkenntnisse über Korruptionsfälle oder Verstöße in anderen Dienststellen bei vergleichbaren Arbeitsgebieten?",
+          "options": {
+            "ja": {
+              "x": 415,
+              "y": 1646,
+              "excel_position": "I13"
+            },
+            "nein": {
+              "x": 769,
+              "y": 1646,
+              "excel_position": "J13"
+            }
+          }
+        },
+        {
+          "question": "Erfolgt eine Rotation des eingesetzten Personals in Ihrem Arbeitsbereich?",
+          "options": {
+            "ja": {
+              "x": 415,
+              "y": 1913,
+              "excel_position": "I14"
+            },
+            "nein": {
+              "x": 769,
+              "y": 1911,
+              "excel_position": "J14"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 2,
+      "questions": [
+        {
+          "question": "Sind die Verfahrensabläufe Ihrer Aufgabe/n schriftlich geregelt?",
+          "options": {
+            "ja": {
+              "x": 415,
+              "y": 926,
+              "excel_position": "I20"
+            },
+            "nein": {
+              "x": 771,
+              "y": 925,
+              "excel_position": "J20"
+            }
+          }
+        },
+        {
+          "question": "Sind die Zuständigkeiten für Ihre Aufgabe/n schriftlich geregelt?",
+          "options": {
+            "ja": {
+              "x": 413,
+              "y": 1194,
+              "excel_position": "I21"
+            },
+            "nein": {
+              "x": 769,
+              "y": 1194,
+              "excel_position": "J21"
+            }
+          }
+        },
+        {
+          "question": "Bearbeiten Sie Vorgänge eigenständig?",
+          "options": {
+            "ja": {
+              "x": 416,
+              "y": 1486,
+              "excel_position": "I22"
+            },
+            "nein": {
+              "x": 771,
+              "y": 1486,
+              "excel_position": "J22"
+            }
+          }
+        },
+        {
+          "question": "Gibt es bei Ihrer Aufgabenwahrnehmung eine Mitzeichnung durch mindestens eine andere Person Ihrer Organisationseinheit?",
+          "options": {
+            "ja": {
+              "x": 416,
+              "y": 2334,
+              "excel_position": "I25"
+            },
+            "nein": {
+              "x": 770,
+              "y": 2337,
+              "excel_position": "J25"
+            }
+          }
+        },
+        {
+          "question": "Gibt es bei Ihrer Aufgabenwahrnehmung eine Mitzeichnung durch mindestens eine andere Organisationseinheit?",
+          "options": {
+            "ja": {
+              "x": 416,
+              "y": 2839,
+              "excel_position": "I26"
+            },
+            "nein": {
+              "x": 769,
+              "y": 2839,
+              "excel_position": "J26"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 3,
+      "questions": [
+        {
+          "question": "Gibt es Stichprobenprüfungen Ihrer Ergebnisse durch den Vorgesetzten?",
+          "options": {
+            "ja": {
+              "x": 415,
+              "y": 506,
+              "excel_position": "I28"
+            },
+            "nein": {
+              "x": 768,
+              "y": 504,
+              "excel_position": "J28"
+            }
+          }
+        },
+        {
+          "question": "Gibt es regelmäßige/standardisierte Prüfungen zur Ihrer Aufgabenwahrnehmung (z. B. Prüfungen nach BayHO, Prüf- und Kontrollsysteme nach EU-Recht)?",
+          "options": {
+            "ja": {
+              "x": 415,
+              "y": 879,
+              "excel_position": "I29"
+            },
+            "nein": {
+              "x": 768,
+              "y": 879,
+              "excel_position": "J29"
+            }
+          }
+        },
+        {
+          "question": "Gibt es Vorgaben im Rahmen des Bearbeitungsprozesses (z. B. zur Verwendung von Formblättern, eines Workflows, zu Berichtspflichten)?",
+          "options": {
+            "ja": {
+              "x": 413,
+              "y": 1382,
+              "excel_position": "I31"
+            },
+            "nein": {
+              "x": 771,
+              "y": 1380,
+              "excel_position": "J31"
+            }
+          }
+        },
+        {
+          "question": "Erfolgt eine verfahrensbegleitende Dokumentation?",
+          "options": {
+            "ja": {
+              "x": 415,
+              "y": 1886,
+              "excel_position": "I33"
+            },
+            "nein": {
+              "x": 771,
+              "y": 1886,
+              "excel_position": "J33"
+            }
+          }
+        },
+        {
+          "question": "Erfolgt eine Dokumentation der Entscheidung und der Entscheidungsbegründung?",
+          "options": {
+            "ja": {
+              "x": 416,
+              "y": 2154,
+              "excel_position": "I34"
+            },
+            "nein": {
+              "x": 769,
+              "y": 2153,
+              "excel_position": "J34"
+            }
+          }
+        },
+        {
+          "question": "Sind Sie im Rahmen Ihrer Aufgabenwahrnehmung in festen zeitlichen Abständen für wechselnde Personen oder Bereiche zuständig?",
+          "options": {
+            "ja": {
+              "x": 415,
+              "y": 2500,
+              "excel_position": "I35"
+            },
+            "nein": {
+              "x": 769,
+              "y": 2502,
+              "excel_position": "J35"
+            }
+          }
+        },
+        {
+          "question": "Gibt es zu den vorangegangenen Antworten Abweichungen bei der Wahrnehmung einzelner Aufgaben?",
+          "options": {
+            "ja": {
+              "x": 416,
+              "y": 2823,
+              "excel_position": "I36"
+            },
+            "nein": {
+              "x": 769,
+              "y": 2818,
+              "excel_position": "J36"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 4,
+      "questions": [
+        {
+          "question": "Sind Sie zum Thema Korruptionsprävention geschult/belehrt worden?",
+          "options": {
+            "ja": {
+              "x": 416,
+              "y": 586,
+              "excel_position": "I40"
+            },
+            "nein": {
+              "x": 889,
+              "y": 585,
+              "excel_position": "J40"
+            }
+          }
+        },
+        {
+          "question": "Ist das Thema Korruptionsprävention mindestens einmal im Jahr Gegenstand von Besprechungen in Ihrer Organisationseinheit?",
+          "options": {
+            "ja": {
+              "x": 416,
+              "y": 1659,
+              "excel_position": "I46"
+            },
+            "nein": {
+              "x": 769,
+              "y": 1658,
+              "excel_position": "J46"
+            }
+          }
+        },
+        {
+          "question": "Wurde mit Ihnen ein Gespräch über Korruptionsgefahren bei Ihrer Aufgabenwahrnehmung (mit dem/der Vorgesetzten, der Ansprechperson für Korruptionsvorsorge oder der Personalverwaltung) geführt?",
+          "options": {
+            "ja": {
+              "x": 416,
+              "y": 2083,
+              "excel_position": "I47"
+            },
+            "nein": {
+              "x": 771,
+              "y": 2082,
+              "excel_position": "J47"
+            }
+          }
+        },
+        {
+          "question": "Fühlen Sie sich zum Thema Korruptionsprävention ausreichend informiert?",
+          "options": {
+            "ja": {
+              "x": 415,
+              "y": 2509,
+              "excel_position": "I49"
+            },
+            "nein": {
+              "x": 771,
+              "y": 2509,
+              "excel_position": "J49"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CivCor - Civic Corruption Risk Analyzer</title>
+    <link rel="stylesheet" href="/static/css/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="app-container">
+      <header class="header">
+        <div class="logo">
+          <i class="fas fa-shield-alt"></i>
+          <h1>CivCor</h1>
+        </div>
+        <nav>
+          <ul>
+            <li class="active">
+              <a href="#"><i class="fas fa-home"></i> Home</a>
+            </li>
+          </ul>
+        </nav>
+      </header>
+
+      <main class="main-content">
+        <div class="welcome-section">
+          <h2>Corruption Risk Assessment Tool</h2>
+          <p>
+            Upload a PDF form to analyze corruption risk and fill out the
+            corresponding Excel template.
+          </p>
+        </div>
+
+        <div class="upload-container">
+          <div class="upload-area" id="drop-area">
+            <input type="file" id="file-input" hidden accept=".pdf" />
+            <div class="upload-icon">
+              <i class="fas fa-cloud-upload-alt"></i>
+            </div>
+            <h3>Drag & Drop or Click to Upload</h3>
+            <p>Upload your PDF form</p>
+            <button class="upload-btn" id="select-file">Select File</button>
+          </div>
+          <div class="selected-file" id="selected-file">
+            <div class="file-info">
+              <i class="fas fa-file-pdf"></i>
+              <div class="file-details">
+                <span class="filename">No file selected</span>
+                <span class="filesize"></span>
+              </div>
+            </div>
+            <button class="process-btn" id="process-btn" disabled>
+              Process Form
+            </button>
+          </div>
+        </div>
+
+        <div class="processing-loader" id="processing-loader">
+          <div class="loader-spinner"></div>
+          <p>Processing your document...</p>
+        </div>
+
+        <div class="results-container" id="results-container">
+          <div class="results-header">
+            <h2>Analysis Results</h2>
+            <div class="actions">
+              <button class="download-excel" id="download-excel">
+                <i class="fas fa-file-excel"></i> Download Excel
+              </button>
+              <button class="new-analysis" id="new-analysis">
+                <i class="fas fa-plus"></i> New Analysis
+              </button>
+            </div>
+          </div>
+
+          <div class="results-grid">
+            <div class="risk-score-card">
+              <h3>Corruption Risk Score</h3>
+              <div class="gauge-container">
+                <canvas id="risk-gauge"></canvas>
+                <div class="risk-level" id="risk-level">Low</div>
+              </div>
+            </div>
+
+            <div class="analysis-card">
+              <h3>Risk Analysis</h3>
+              <div class="analysis-content" id="analysis-content">
+                <!-- Analysis content will be populated here -->
+              </div>
+            </div>
+
+            <div class="key-factors-card">
+              <h3>Key Risk Factors</h3>
+              <ul class="risk-factors" id="risk-factors">
+                <!-- Risk factors will be populated here -->
+              </ul>
+            </div>
+
+            <div class="recommendations-card">
+              <h3>Justification</h3>
+              <div class="recommendations-content" id="justification-content">
+                <!-- Recommendations will be populated here -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <p>
+          &copy; 2025 CivCor - Civic Corruption Risk Analyzer | Made with
+          <i class="fas fa-heart" style="color: #ff5252"></i> by
+          <a
+            href="https://github.com/3bodymo"
+            target="_blank"
+            style="color: #ff5252; text-decoration: none"
+            >Abdullah Abdelrazek</a
+          >
+        </p>
+      </footer>
+    </div>
+
+    <script src="/static/js/script.js"></script>
+  </body>
+</html>
