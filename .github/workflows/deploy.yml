@@ -1,0 +1,149 @@
+name: CI / CD — Build, Scan & Deploy to ECR
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  AWS_REGION:     us-east-1
+  ECR_REPOSITORY: civcor
+  AWS_DEPLOY_ROLE_ARN:    ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+  CLOUDMIND_WEBHOOK_URL:  ${{ secrets.CLOUDMIND_WEBHOOK_URL }}
+
+jobs:
+  # ── 1. Lint ────────────────────────────────────────────────────────────────
+  lint:
+    name: Lint (flake8)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Cache pip dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install dependencies
+        run: pip install --no-cache-dir -r requirements.txt flake8
+
+      - name: Run flake8
+        run: flake8 . --max-line-length=120 --exclude=.git,__pycache__,venv
+
+  # ── 2. Test ────────────────────────────────────────────────────────────────
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Cache pip dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install dependencies
+        run: pip install --no-cache-dir -r requirements.txt
+
+      - name: Run tests
+        # No test_command defined in repo — placeholder for future test suite
+        run: |
+          echo "No test command configured. Add pytest or unittest invocation here."
+          # pytest tests/ -v   ← uncomment when tests are added
+
+  # ── 3. Build Docker image, Trivy scan & push to ECR ───────────────────────
+  build-scan-push:
+    name: Build → Scan → Push
+    runs-on: ubuntu-latest
+    needs: test
+    permissions:
+      id-token: write   # needed for OIDC auth to AWS
+      contents: read
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume:    ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region:        ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: ecr-login
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build Docker image
+        id: build
+        env:
+          REGISTRY:   ${{ steps.ecr-login.outputs.registry }}
+          IMAGE_TAG:  ${{ github.sha }}
+        run: |
+          docker build \
+            --target runtime \
+            --tag $REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG \
+            --tag $REGISTRY/$ECR_REPOSITORY:latest \
+            .
+          echo "image=$REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" >> $GITHUB_OUTPUT
+
+      - name: Run Trivy vulnerability scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref:    ${{ steps.build.outputs.image }}
+          format:       table
+          exit-code:    "1"          # fail the pipeline on CRITICAL CVEs
+          severity:     CRITICAL,HIGH
+          ignore-unfixed: true
+
+      - name: Push image to ECR
+        env:
+          REGISTRY:  ${{ steps.ecr-login.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker push $REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          docker push $REGISTRY/$ECR_REPOSITORY:latest
+
+  # ── 4. Notify CloudMind webhook ────────────────────────────────────────────
+  notify:
+    name: Notify CloudMind
+    runs-on: ubuntu-latest
+    needs: build-scan-push
+    if: always()   # notify on success OR failure
+
+    steps:
+      - name: Send deployment notification
+        env:
+          WEBHOOK_URL: ${{ secrets.CLOUDMIND_WEBHOOK_URL }}
+        run: |
+          STATUS="${{ needs.build-scan-push.result }}"
+          curl --silent --fail --max-time 10 \
+            -X POST "$WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "repository": "3bodymo/CivCor",
+              "branch":     "main",
+              "commit":     "${{ github.sha }}",
+              "actor":      "${{ github.actor }}",
+              "status":     "'"$STATUS"'",
+              "image_tag":  "${{ github.sha }}"
+            }'
