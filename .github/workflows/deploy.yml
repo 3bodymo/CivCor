@@ -1,0 +1,168 @@
+name: CI/CD — Build, Scan & Deploy CivCor
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  PYTHON_VERSION: "3.10"
+  ECR_REPOSITORY: civcor
+  IMAGE_TAG: ${{ github.sha }}
+  AWS_REGION: us-east-1
+
+jobs:
+  # ────────────────────────────────────────────
+  # JOB 1 — Lint
+  # ────────────────────────────────────────────
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Cache pip dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            pip-${{ runner.os }}-
+
+      - name: Install linting tools
+        run: pip install --no-cache-dir flake8 black isort
+
+      - name: Run flake8
+        run: flake8 . --max-line-length=120 --exclude=.git,__pycache__,.venv
+
+      - name: Check formatting (black)
+        run: black --check --line-length 120 .
+
+      - name: Check import order (isort)
+        run: isort --check-only --profile black .
+
+  # ────────────────────────────────────────────
+  # JOB 2 — Test
+  # ────────────────────────────────────────────
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Cache pip dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            pip-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: pip install --no-cache-dir -r requirements.txt
+
+      - name: Run tests
+        # No test_command detected in repo; placeholder step shown.
+        # Replace the echo with: pytest --tb=short -q
+        run: echo "No test suite detected — skipping. Add pytest tests and update this step."
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
+  # ────────────────────────────────────────────
+  # JOB 3 — Build, Scan & Push to ECR
+  # ────────────────────────────────────────────
+  build-and-push:
+    name: Build, Scan & Push
+    runs-on: ubuntu-latest
+    needs: test
+    permissions:
+      id-token: write   # Required for OIDC-based AWS auth
+      contents: read
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Set full image URI
+        id: image-uri
+        run: |
+          echo "uri=${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ env.IMAGE_TAG }}" >> "$GITHUB_OUTPUT"
+          echo "latest=${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:latest" >> "$GITHUB_OUTPUT"
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            --target runtime \
+            --tag ${{ steps.image-uri.outputs.uri }} \
+            --tag ${{ steps.image-uri.outputs.latest }} \
+            .
+
+      - name: Run Trivy vulnerability scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ steps.image-uri.outputs.uri }}
+          format: table
+          exit-code: "1"          # Fail pipeline on CRITICAL findings
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+
+      - name: Push image to ECR
+        run: |
+          docker push ${{ steps.image-uri.outputs.uri }}
+          docker push ${{ steps.image-uri.outputs.latest }}
+
+  # ────────────────────────────────────────────
+  # JOB 4 — Notify CloudMind
+  # ────────────────────────────────────────────
+  notify:
+    name: Notify CloudMind
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    if: always()
+
+    steps:
+      - name: Send deployment webhook to CloudMind
+        env:
+          CLOUDMIND_WEBHOOK_URL: ${{ secrets.CLOUDMIND_WEBHOOK_URL }}
+          AWS_DEPLOY_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+        run: |
+          STATUS="success"
+          if [ "${{ needs.build-and-push.result }}" != "success" ]; then
+            STATUS="failure"
+          fi
+          curl --silent --show-error --fail \
+            --request POST \
+            --header "Content-Type: application/json" \
+            --data '{
+              "repository": "3bodymo/CivCor",
+              "ref": "${{ github.ref }}",
+              "sha": "${{ github.sha }}",
+              "status": "'"$STATUS"'",
+              "image_tag": "${{ env.IMAGE_TAG }}",
+              "actor": "${{ github.actor }}",
+              "workflow": "${{ github.workflow }}"
+            }' \
+            "$CLOUDMIND_WEBHOOK_URL"

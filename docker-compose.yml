@@ -1,8 +1,33 @@
+version: "3.9"
+
 services:
-  civcor-app:
-    build: .
+  civcor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: civcor:local
+    container_name: civcor_dev
+    # Use dev_command for local development (runs app.py directly)
+    command: ["python", "app.py"]
     ports:
       - "3001:3001"
-    env_file:
-      - .env
+    environment:
+      # Loaded from a local .env file — never commit .env to source control
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+    volumes:
+      # Live-reload source during development
+      - .:/app
+      # Persist generated Excel outputs across container restarts
+      - civcor_outputs:/app/outputs
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3001/docs')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
     restart: unless-stopped
+
+volumes:
+  civcor_outputs:
+    driver: local
